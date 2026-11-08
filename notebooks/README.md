@@ -1,6 +1,7 @@
 # 交互式实验与教学 Notebook 导航索引
 
 > 本目录存放零售需求预测项目的 Jupyter Notebook。编号严格对齐仓库三阶段开发生命周期：
+>
 > - **阶段一（`1X`）**：数据底座生成入口
 > - **阶段二（`2X`）**：单模型探索沙盒与深度剖析教程
 > - **阶段三（`3X`）**：统一评测辅助对比与历史存档
@@ -59,7 +60,8 @@ flowchart TD
 | **24b** | [24b-lstm-tutorial.ipynb](24b-lstm-tutorial.ipynb) | **阶段二**<br>单模型探索 | 循环神经网络循环门控、长序列依赖捕捉与隐藏状态传递 | [神经网络教程](../docs/articles/neural-retail-demand-forecast.md) | [V4 报告](../docs/reports/2026-retail-week-v4-first-stage-report.md) |
 | **24c** | [24c-tft-tutorial.ipynb](24c-tft-tutorial.ipynb) | **阶段二**<br>单模型探索 | Temporal Fusion Transformer 可变选择网络 (VSN) 与多头自注意力机制 | [神经网络教程](../docs/articles/neural-retail-demand-forecast.md) | [V4 报告](../docs/reports/2026-retail-week-v4-first-stage-report.md) |
 | **25** | [25-autogluon-tutorial.ipynb](25-autogluon-tutorial.ipynb) | **阶段二**<br>单模型探索 | AutoGluon-TimeSeries 自动化模型库、加权集成与多层堆叠实验 | — | [AutoGluon 评测](../docs/reports/archive/2026-10-20-autogluon-comparison-report.md) |
-| **26** | [26-timesfm-tutorial.ipynb](26-timesfm-tutorial.ipynb) | **阶段二**<br>单模型探索 (历史) | 历史 BigQuery 单切片教程；当前 TimesFM 3.0 评测结论以 V4 文章为准 | [TimesFM 3.0 文章](../docs/articles/timesfm-retail-demand-forecast.md) | [TimesFM 验证报告](../docs/reports/archive/2026-11-03-timesfm-validation-report.md) |
+| **26** | [26-timesfm-bigquery-legacy.ipynb](26-timesfm-bigquery-legacy.ipynb) | **阶段二**<br>单模型探索 (历史) | 历史 BigQuery 单切片实验 (V2)，不代表当前 V4 基准结论 | [TimesFM V2 归档文章](../docs/articles/archive/timesfm-retail-demand-forecast-v2.md) | [TimesFM 验证报告](../docs/reports/archive/2026-11-03-timesfm-validation-report.md) |
+| **27** | [27-timesfm-demo.ipynb](27-timesfm-demo.ipynb) | **阶段二**<br>单模型探索 | TimesFM 2.5/3.0 API 演示与零售场景实验 | [TimesFM 3.0 文章](../docs/articles/timesfm-retail-demand-forecast.md) | [V4 报告](../docs/reports/2026-retail-week-v4-first-stage-report.md) |
 | **30** | [30-benchmark-five-models.ipynb](30-benchmark-five-models.ipynb) | **阶段三**<br>辅助对比 (历史) | Seasonal Naive、Prophet、SARIMAX、LightGBM 与 TFT 五类模型初步对照 | — | [历史基准归档](../docs/reports/archive/) |
 | **31** | [31-benchmark-tree-models.ipynb](31-benchmark-tree-models.ipynb) | **阶段三**<br>辅助对比 | Decision Tree、RF、LightGBM、XGBoost、CatBoost 树模型家族系统对照 | [树模型教程](../docs/articles/lightgbm-xgboost-retail-demand-forecast.md) | [V4 报告](../docs/reports/2026-retail-week-v4-first-stage-report.md) |
 | **32** | [32-benchmark-neural-models.ipynb](32-benchmark-neural-models.ipynb) | **阶段三**<br>辅助对比 | MLP、LSTM、TFT 在 4 场景上的拟合收敛性与样本复杂度对比 | [神经网络教程](../docs/articles/neural-retail-demand-forecast.md) | [V4 报告](../docs/reports/2026-retail-week-v4-first-stage-report.md) |

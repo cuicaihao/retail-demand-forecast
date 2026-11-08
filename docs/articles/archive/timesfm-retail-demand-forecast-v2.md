@@ -16,6 +16,7 @@ math: true
 ## 一、引言：时序大模型走向企业级数仓
 
 在零售需求预测领域，传统的建模路径通常分为两条：
+
 1. **单序列统计拟合**（如 Prophet、ARIMA）：可解释性好、对业务假日与季节分解直观，但面对海量 SKU 时运维成本极高，无法跨序列共享规律；
 2. **多序列全局机器学习**（如 LightGBM、TFT、DeepAR）：具备强大的特征交互能力，但严重依赖人工滑窗特征工程，且在新店/新品上市（冷启动 $L \le 28$ 天）时因特征历史窗口缺失而面临崩溃。
 
@@ -24,9 +25,10 @@ math: true
 本文基于本仓库的四套合成零售数据（覆盖商超高频、红酒脉冲、庭院年季节与奢侈品极端稀疏场景），系统检验 TimesFM 3.0 的实战能力边界。
 
 > 完整量化评测指标、实验方案与对比数据详见仓库报告：
+>
 > - 历史实验方案：[`reports/archive/2026-11-03-timesfm-experiment-plan.md`](../../reports/archive/2026-11-03-timesfm-experiment-plan.md)
 > - 历史量化报告：[`reports/archive/2026-11-03-timesfm-validation-report.md`](../../reports/archive/2026-11-03-timesfm-validation-report.md)
-> - 交互实操代码：[`notebooks/26-timesfm-tutorial.ipynb`](../../../notebooks/26-timesfm-tutorial.ipynb)
+> - 交互实操代码：[`notebooks/26-timesfm-bigquery-legacy.ipynb`](../../../notebooks/26-timesfm-bigquery-legacy.ipynb)
 > - 历史 SQL 资产：[`src/retail_forecast/sql/archive_bigquery_timesfm_v2_experiments.sql`](../../../src/retail_forecast/sql/archive_bigquery_timesfm_v2_experiments.sql)
 
 ---
@@ -38,6 +40,7 @@ math: true
 ![四场景多模型预测对比四宫格](../../../images/tsfm/fig-tsfm-01-four-scenarios-comparison.png)
 
 ### 核心量化发现
+
 1. **高频商超（Grocery）**：
    - 零样本 TimesFM 3.0 取得了 **5.13% WAPE** 与 **81.48% 的 80% 区间覆盖率**，紧逼调优后的 Prophet（4.22%），大幅领先 LightGBM（10.67%）；
 2. **庭院耗材（Garden）**：

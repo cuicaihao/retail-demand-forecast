@@ -231,6 +231,7 @@ uv run python scripts/plot_teaching_scenarios.py
 ### 3. 接入新模型 (XXX) 的标准化流程
 
 未来若要接入新的预测模型（如 **Chronos、MOIRAI、TiDE、PatchTST、DLinear** 等）：
+
 1. **查阅开发规程**：阅读 [`docs/reports/model-onboarding-protocol.md`](docs/reports/model-onboarding-protocol.md)；
 2. **实现接口契约**：在 `src/retail_forecast/` 中继承 `BaseRetailForecaster`；
 3. **注册运行器**：在 `scripts/run_benchmark.py` 的 `MODEL_REGISTRY` 注册配置与参数；
@@ -296,7 +297,7 @@ retail-demand-forecast/
 | **阶段二：经典统计模型 (`2X`)** | [22-arima-tutorial.ipynb](notebooks/22-arima-tutorial.ipynb) | ARIMA / SARIMAX 动态回归、傅里叶季节项与信息准则选参 |
 | **阶段二：树模型与 GBDT (`2X`)** | [23a-decision-tree-tutorial.ipynb](notebooks/23a-decision-tree-tutorial.ipynb)<br>[23b-random-forest-tutorial.ipynb](notebooks/23b-random-forest-tutorial.ipynb)<br>[23c-lightgbm-tutorial.ipynb](notebooks/23c-lightgbm-tutorial.ipynb)<br>[23d-xgboost-tutorial.ipynb](notebooks/23d-xgboost-tutorial.ipynb)<br>[23e-catboost-tutorial.ipynb](notebooks/23e-catboost-tutorial.ipynb) | 时序转表格化特征工程（Lags、Rolling Stats、日历与促销特征），从单棵决策树到主流 GBDT 家族的系统对比 |
 | **阶段二：深度学习模型 (`2X`)** | [24a-mlp-tutorial.ipynb](notebooks/24a-mlp-tutorial.ipynb)<br>[24b-lstm-tutorial.ipynb](notebooks/24b-lstm-tutorial.ipynb)<br>[24c-tft-tutorial.ipynb](notebooks/24c-tft-tutorial.ipynb) | MLP、序列编码 LSTM 与 Temporal Fusion Transformer (TFT) 的训练、早停与样本复杂度边界 |
-| **阶段二：AutoML 与基础模型 (`2X`)** | [25-autogluon-tutorial.ipynb](notebooks/25-autogluon-tutorial.ipynb)<br>[26-timesfm-tutorial.ipynb](notebooks/26-timesfm-tutorial.ipynb) | AutoGluon-TimeSeries 自动化实验与 TimesFM 基础模型入门教程 |
+| **阶段二：AutoML 与基础模型 (`2X`)** | [25-autogluon-tutorial.ipynb](notebooks/25-autogluon-tutorial.ipynb)<br>[27-timesfm-demo.ipynb](notebooks/27-timesfm-demo.ipynb)<br>[26-timesfm-bigquery-legacy.ipynb](notebooks/26-timesfm-bigquery-legacy.ipynb) | AutoGluon-TimeSeries 自动化实验、TimesFM 2.5/3.0 当前 API 演示与 BigQuery 历史单切片实验 (V2) |
 | **阶段三：统一评测辅助对比 (`3X`)** | [30-benchmark-five-models.ipynb](notebooks/30-benchmark-five-models.ipynb)<br>[31-benchmark-tree-models.ipynb](notebooks/31-benchmark-tree-models.ipynb)<br>[32-benchmark-neural-models.ipynb](notebooks/32-benchmark-neural-models.ipynb)<br>[33-benchmark-all-models.ipynb](notebooks/33-benchmark-all-models.ipynb) | 五模型、树模型家族、神经网络与全模型在统一滚动验证口径下的交互式验证与可视化对比（正式权威发布以 CLI 与报告为准） |
 
 ---
