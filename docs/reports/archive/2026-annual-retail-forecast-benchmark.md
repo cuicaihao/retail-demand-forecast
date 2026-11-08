@@ -18,7 +18,7 @@
 
 相比于传统的单一切片（Single 28-day Cutoff），**13 期跨度一整年的前向滚动评测（Walk-Forward Rolling Evaluation）**彻底消除了“单一测试窗口巧合偏误”，完整穿透了秋季清仓、复活节、黑五大促、圣诞以及极端淡旺季。
 
-### 核心发现与业务洞察：
+### 核心发现与业务洞察
 
 1. **需求形态决定模型优势，四大场景独立分治（零售无单一通用最优解）**：
    - 跨场景简单算术平均会掩盖真实的业务与统计差异。四大零售场景因底层生成分布迥异（连续平稳、泊松脉冲、正弦气候、极端零膨胀），各由不同优势模型主导：
@@ -31,7 +31,7 @@
    - **XGBoost Tweedie (p=1.8)** 将 WAPE 骤降至 **116.22%**（相对改善 **71.3 个百分点**），零值分类准确率提升至 **88.0%**，跨期波动标准差从 0.803 压缩至 **0.225**。
    - 在 **商超快消品连续需求** 下，**XGBoost Tweedie (p=1.2)**（6.59%）甚至超越了默认 MSE（6.83%），打破了“Tweedie 只适用于间歇数据”的传统认知。
 
-![2026 全年 52 周各场景排行榜](../../../images/benchmarks/fig-01-annual-leaderboard-all-scenarios.png)
+![2026 全年 52 周各场景排行榜](../../../images/benchmarks/archive/2026-retail-week-v3/fig-01-annual-leaderboard-all-scenarios.png)
 
 ---
 
@@ -39,11 +39,12 @@
 
 > ⚠️ **为什么不能简单将四大场景的 WAPE 进行算术平均建“总榜”？**  
 > 零售四类场景的需求生成机制与统计分布具有根本性差异：
+>
 > - **商超 (Grocery)** 为高频连续快消需求（日均 ~109.5 件，WAPE 约 6%~10%）；
 > - **红酒 (Wine)** 为脉冲促销计数需求（日均 ~10.4 件，WAPE 约 25%~35%）；
 > - **庭院 (Garden)** 具备强正弦天气气候季节性（日均 ~64.9 件，WAPE 约 14%~20%）；
 > - **奢侈品 (Luxury)** 为极端零膨胀间歇需求（93.58% 营业日零销量，日均仅 0.08 件，WAPE 普遍高达 100%~200%）。
-> 
+>
 > 若将四者算术平均，奢侈品高位百分比（>100%）在数学上完全主导并扭曲了综合平均值，不仅掩盖了商超和红酒场景的精度分水岭，在业务供应链实际落地中亦毫无决策意义。**因此，基准严格按照四大业务场景独立建榜与评估。**
 
 ### 2.1 场景 1：商超高频快消品 (Grocery - Continuous FMCG)
@@ -145,7 +146,7 @@
   - **XGBoost Tweedie ($p=1.8$)** 凭借其对零点质量集中的似然建模，将 WAPE 压低至 **116.22%**（相对 MSE 暴降 71.3 个百分点），并将零值预测准确率拉升至 **88.0%**！
   - **CatBoost Default (MAE)** 则因 L1 损失中位数的数学特性，在零膨胀率超过 50% 时天然收缩至 0，取得了 104.63% 的名义最低 WAPE 与 97.9% 的零值准确率。
 
-![零销售日混淆与浮点噪声预测对比](../../../images/benchmarks/fig-04-intermittent-zero-confusion.png)
+![零销售日混淆与浮点噪声预测对比](../../../images/benchmarks/archive/2026-retail-week-v3/fig-04-intermittent-zero-confusion.png)
 
 ---
 
@@ -153,7 +154,7 @@
 
 为了深入探索 Tweedie 方差幂指数 $p$（Variance Power Parameter, $Var(Y) = \phi \mu^p$）在不同需求分布中的连续响应，我们在 XGBoost、LightGBM 与 CatBoost 上实施了系统的超参退火分析：
 
-![GBDT Tweedie 目标函数消融深度剖析](../../../images/benchmarks/fig-03-gbdt-tweedie-ablation-deepdive.png)
+![GBDT Tweedie 目标函数消融深度剖析](../../../images/benchmarks/archive/2026-retail-week-v3/fig-03-gbdt-tweedie-ablation-deepdive.png)
 
 ### 3.1 数学原理映射与梯度行为
 
@@ -180,7 +181,7 @@ $$
 
 单一切片评测往往掩盖了模型在不同淡旺季的剧烈性能波动。通过跟踪 13 期（P01 至 P13）的连续 WAPE 轨迹，我们揭示了各模型的动态鲁棒性：
 
-![13期滑动轨迹跨季节波动](../../../images/benchmarks/fig-02-13-period-wape-trajectories.png)
+![13期滑动轨迹跨季节波动](../../../images/benchmarks/archive/2026-retail-week-v3/fig-02-13-period-wape-trajectories.png)
 
 - **波动性分析 ($\sigma$)**：
   - XGBoost Tweedie (p=1.8) 不仅总误差极低，其跨期波动率 $\sigma = 0.097$，远低于 Default MSE 的 $\sigma = 0.242$；

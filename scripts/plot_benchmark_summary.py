@@ -16,6 +16,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from plot_image_utils import normalize_image_width
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHED_DIR = ROOT / "data" / "benchmarks" / "published"
@@ -25,8 +26,15 @@ IMAGE_DIR = ROOT / "images" / "benchmarks"
 def set_academic_style():
     plt.rcParams.update(
         {
+            "figure.dpi": 200,
+            "savefig.dpi": 200,
+            "savefig.bbox": "tight",
+            "font.size": 11,
             "font.family": "sans-serif",
             "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
+            "axes.titlesize": 13,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 11.5,
             "axes.edgecolor": "#CCCCCC",
             "axes.linewidth": 0.8,
             "grid.color": "#E5E5E5",
@@ -34,8 +42,11 @@ def set_academic_style():
             "grid.linewidth": 0.6,
             "xtick.color": "#333333",
             "ytick.color": "#333333",
-            "xtick.labelsize": 9,
-            "ytick.labelsize": 9,
+            "xtick.labelsize": 10.5,
+            "ytick.labelsize": 10.5,
+            "legend.fontsize": 10.5,
+            "figure.titlesize": 14.5,
+            "lines.linewidth": 1.8,
             "figure.autolayout": False,
         }
     )
@@ -45,22 +56,23 @@ def save_dual_format(fig: plt.Figure, base_filename: str):
     """Save figure in both high-res PNG and modern WebP formats."""
     for ext in ["png", "webp"]:
         out_path = IMAGE_DIR / f"{base_filename}.{ext}"
-        fig.savefig(out_path, dpi=180, bbox_inches="tight")
+        fig.savefig(out_path, dpi=200)
+        normalize_image_width(out_path)
         print(f"Saved: {out_path}")
 
 
 def plot_fig01_annual_leaderboard(df_scenario: pd.DataFrame):
     """Fig 1: Cross-family annual WAPE comparison across all 4 scenarios."""
     print("Generating Fig 1: Annual Leaderboard by Scenario...")
-    fig, axes = plt.subplots(2, 2, figsize=(16, 11), constrained_layout=True)
+    fig, axes = plt.subplots(4, 1, figsize=(8.0, 12.0), constrained_layout=True)
     axes = axes.flatten()
 
     scenarios = ["grocery", "wine", "garden", "luxury"]
     sc_titles = {
-        "grocery": "Grocery (High-frequency FMCG, Continuous ~110 units)",
-        "wine": "Wine (Poisson Count Pulses & Promos ~10 units)",
-        "garden": "Garden (Annual Sinusoidal Seasonality ~65 units)",
-        "luxury": "Luxury Handbags (94% Zero-Inflated Intermittent)",
+        "grocery": "Grocery",
+        "wine": "Wine",
+        "garden": "Garden",
+        "luxury": "Luxury handbags",
     }
 
     palette = {
@@ -91,8 +103,7 @@ def plot_fig01_annual_leaderboard(df_scenario: pd.DataFrame):
             sub["model_name"], sub["WAPE_pct"], color=colors, alpha=0.88, height=0.68
         )
 
-        ax.set_title(sc_titles[sc], fontsize=11, fontweight="bold", pad=8)
-        ax.set_xlabel("WAPE (%) [Lower is Better]", fontsize=9)
+        ax.set_title(sc_titles[sc], loc="left", pad=8)
         ax.grid(True, axis="x", linestyle=":", alpha=0.6)
 
         max_val = sub["WAPE_pct"].max()
@@ -105,18 +116,14 @@ def plot_fig01_annual_leaderboard(df_scenario: pd.DataFrame):
                 bar.get_y() + bar.get_height() / 2,
                 f"{w:.2f}%",
                 va="center",
-                fontsize=8.5,
+                fontsize=10.5,
                 fontweight="bold"
                 if "Tweedie" in bar.get_label() or w == sub["WAPE_pct"].min()
                 else "normal",
             )
+    axes[-1].set_xlabel("WAPE (%) (lower is better)")
 
-    fig.suptitle(
-        "Melbourne Retail Demand Forecasting 2026 Retail-Week Benchmark: Model Families & Objectives",
-        fontsize=14,
-        fontweight="bold",
-        y=1.02,
-    )
+    fig.suptitle("Retail-week benchmark: model WAPE by scenario")
     save_dual_format(fig, "fig-01-retail-week-leaderboard-all-scenarios")
     plt.close(fig)
 
@@ -124,8 +131,8 @@ def plot_fig01_annual_leaderboard(df_scenario: pd.DataFrame):
 def plot_fig05_automl_scorecard(df_automl: pd.DataFrame):
     """Fig 5: AutoGluon components and weighted ensemble, kept outside breadth."""
     print("Generating Fig 5: AutoGluon AutoML Scorecard...")
-    fig, axes = plt.subplots(2, 2, figsize=(16, 12), constrained_layout=True)
-    for ax, scenario in zip(axes.flat, ["grocery", "wine", "garden", "luxury"]):
+    fig, axes = plt.subplots(4, 1, figsize=(8.0, 12.0), constrained_layout=True)
+    for ax, scenario in zip(axes, ["grocery", "wine", "garden", "luxury"]):
         frame = df_automl[df_automl.scenario.eq(scenario)].sort_values(
             "WAPE", ascending=True
         )
@@ -137,7 +144,6 @@ def plot_fig05_automl_scorecard(df_automl: pd.DataFrame):
         bars = ax.barh(frame.model_id, values, color=colors, alpha=0.9)
         ax.invert_yaxis()
         ax.set_title(f"{scenario} — fixed-budget AutoML", fontweight="bold")
-        ax.set_xlabel("WAPE (%) [Lower is Better]")
         ax.grid(True, axis="x", linestyle=":", alpha=0.6)
         maximum = max(float(values.max()), 1.0)
         ax.set_xlim(0, maximum * 1.18)
@@ -147,13 +153,10 @@ def plot_fig05_automl_scorecard(df_automl: pd.DataFrame):
                 bar.get_y() + bar.get_height() / 2,
                 f"{value:.2f}%",
                 va="center",
-                fontsize=8,
+                fontsize=10.5,
             )
-    fig.suptitle(
-        "AutoGluon Components vs Weighted Ensemble (Separate AutoML Layer)",
-        fontsize=14,
-        fontweight="bold",
-    )
+    axes[-1].set_xlabel("WAPE (%) (lower is better)")
+    fig.suptitle("AutoGluon: fixed-budget scorecard")
     save_dual_format(fig, "fig-05-autogluon-automl-scorecard")
     plt.close(fig)
 
@@ -161,7 +164,13 @@ def plot_fig05_automl_scorecard(df_automl: pd.DataFrame):
 def plot_fig02_trajectories(df_period: pd.DataFrame):
     """Fig 2: 13-period WAPE stability across 2026."""
     print("Generating Fig 2: 13-Period Trajectories...")
-    fig, axes = plt.subplots(2, 2, figsize=(16, 10), constrained_layout=True)
+    fig, axes = plt.subplots(
+        2,
+        2,
+        figsize=(8.5, 7.5),
+        sharex=True,
+        constrained_layout=True,
+    )
     axes = axes.flatten()
 
     scenarios = ["grocery", "wine", "garden", "luxury"]
@@ -194,21 +203,16 @@ def plot_fig02_trajectories(df_period: pd.DataFrame):
                     alpha=0.9,
                 )
 
-        ax.set_title(
-            f"2026 Periodic Stability: {sc.upper()}", fontsize=11, fontweight="bold"
-        )
-        ax.set_ylabel("Period WAPE (%)", fontsize=9)
-        ax.set_xlabel("4-Week Fiscal Period (P01 to P13)", fontsize=9)
+        ax.set_title(sc.capitalize(), loc="left")
+        ax.set_ylabel("WAPE (%)")
+        if idx >= 2:
+            ax.set_xlabel("Four-week fiscal period (P01-P13)")
         ax.grid(True, linestyle=":", alpha=0.6)
         ax.tick_params(axis="x", rotation=30)
-        ax.legend(fontsize=8, loc="upper right")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=3, frameon=False)
 
-    fig.suptitle(
-        "Cross-Seasonal Generalization: 13 Non-Overlapping 4-Week Periods Across 2026",
-        fontsize=14,
-        fontweight="bold",
-        y=1.02,
-    )
+    fig.suptitle("WAPE across 13 non-overlapping retail periods")
     save_dual_format(fig, "fig-02-13-period-wape-trajectories")
     plt.close(fig)
 
@@ -216,7 +220,7 @@ def plot_fig02_trajectories(df_period: pd.DataFrame):
 def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataFrame):
     """Fig 3: GBDT Tweedie variance power p ablation deep dive."""
     print("Generating Fig 3: GBDT Tweedie Ablation...")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.0, 7.5), constrained_layout=True)
 
     xgb_default = df_scenario[df_scenario["model_id"] == "xgboost_default"]
     xgb_tweedie = df_ablation[
@@ -256,10 +260,9 @@ def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataF
     )
     ax1.set_title(
         "Luxury Handbags: 94% Zero-Inflated Demand (WAPE %)",
-        fontsize=11,
-        fontweight="bold",
+        loc="left",
     )
-    ax1.set_ylabel("Pooled retail-week WAPE (%) [Lower is Better]", fontsize=9)
+    ax1.set_ylabel("Pooled retail-week WAPE (%)")
     ax1.tick_params(axis="x", rotation=25)
     ax1.grid(True, axis="y", linestyle=":", alpha=0.6)
     for bar in bars1:
@@ -269,7 +272,7 @@ def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataF
             h + 2.5,
             f"{h:.1f}%",
             ha="center",
-            fontsize=9,
+            fontsize=10.5,
             fontweight="bold",
         )
 
@@ -287,10 +290,8 @@ def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataF
         alpha=0.88,
         width=0.55,
     )
-    ax2.set_title(
-        "Grocery FMCG: Continuous Demand (WAPE %)", fontsize=11, fontweight="bold"
-    )
-    ax2.set_ylabel("Pooled retail-week WAPE (%) [Lower is Better]", fontsize=9)
+    ax2.set_title("Grocery FMCG: continuous demand (WAPE %)", loc="left")
+    ax2.set_ylabel("Pooled retail-week WAPE (%)")
     ax2.tick_params(axis="x", rotation=25)
     ax2.grid(True, axis="y", linestyle=":", alpha=0.6)
     for bar in bars2:
@@ -300,16 +301,11 @@ def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataF
             h + 0.1,
             f"{h:.2f}%",
             ha="center",
-            fontsize=9,
+            fontsize=10.5,
             fontweight="bold",
         )
 
-    fig.suptitle(
-        "Ablation Deep Dive: Impact of Tweedie Variance Power p on XGBoost (2026 Walk-Forward)",
-        fontsize=14,
-        fontweight="bold",
-        y=1.03,
-    )
+    fig.suptitle("XGBoost Tweedie variance-power ablation")
     save_dual_format(fig, "fig-03-gbdt-tweedie-ablation-deepdive")
     plt.close(fig)
 
@@ -317,7 +313,7 @@ def plot_fig03_tweedie_ablation(df_scenario: pd.DataFrame, df_ablation: pd.DataF
 def plot_fig04_zero_recall(df_scenario: pd.DataFrame):
     """Fig 4: Explicit zero-day recall on intermittent demand."""
     print("Generating Fig 4: Zero Recall Comparison...")
-    fig, ax = plt.subplots(figsize=(10, 6), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(8.0, 5.0), constrained_layout=True)
 
     lux = df_scenario[df_scenario["scenario"] == "luxury"].copy()
     lux = lux.dropna(subset=["ZeroRecallAt05"]).sort_values(
@@ -338,11 +334,10 @@ def plot_fig04_zero_recall(df_scenario: pd.DataFrame):
     )
 
     ax.set_title(
-        "Zero-Demand Recall on Luxury Handbags (Prediction < 0.5 when Sales = 0)",
-        fontsize=11,
-        fontweight="bold",
+        "Zero-demand recall: luxury handbags",
+        loc="left",
     )
-    ax.set_xlabel("ZeroRecall@0.5 (%) [Higher is Better]", fontsize=9)
+    ax.set_xlabel("ZeroRecall@0.5 (%) (higher is better)")
     ax.grid(True, axis="x", linestyle=":", alpha=0.6)
     ax.set_xlim(0, 108)
 
@@ -353,7 +348,7 @@ def plot_fig04_zero_recall(df_scenario: pd.DataFrame):
             bar.get_y() + bar.get_height() / 2,
             f"{w:.1f}%",
             va="center",
-            fontsize=8.5,
+            fontsize=10.5,
             fontweight="bold" if w > 80 else "normal",
         )
 
